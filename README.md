@@ -13,20 +13,21 @@ so NeoEnabler is only useful for the games listed below.
 You pick the patches in the NeoEnabler panel. A game starts in Pro mode, and gets the 8 GiB memory budget, only
 when one of its enabled patches needs it; every other game starts as usual.
 
-Version 0.3.5 supports the 8 GiB memory budget without an HV unlock on firmware 13.20 and 13.60 with 10.01 and 12.70 being experimental.
-See [validation and limitations](docs/8GB-NO-HV-1360.md): 13.20 has a Bloodborne gameplay and restoration test;
-13.60 has community reports of Bloodborne 4K gameplay with 8 GiB enabled and a successful launch after the availability fix.
-8 GiB support on firmware 10.01, 12.20 and 12.70 is **experimental**. On 12.20, one console test of Bloodborne
-(CUSA00900) confirmed 8 GiB on launch and restoration of the stock DATA extension after closing the game.
+8 GiB memory budget without an HV unlock works on firmware 13.20 and 13.60 with other firmwares being **experimental**.
+See [validation and limitations](docs/8GB-NO-HV-1360.md):
+On 12.02, one PS5 Pro test with Red Dead Redemption 2 (CUSA08519) confirmed 8448 MiB DMEM, constructor field38=0x24c000000, restoration of the stock DATA extension after closing the game, and removal of the launch hook on Quit. The test used the global Pro mode and 8 GiB overrides; automatic per-game patch selection was not tested.
+On 12.20, one console test of Bloodborne (CUSA00900) confirmed 8 GiB on launch and restoration of the stock DATA extension after closing the game.
 10.01 and 12.70 each have one community report of Bloodborne running with 8 GiB enabled.
-If you are on one of these firmwares, please report whether it works with the
+If you are on an experimental firmware, please report whether it works with the
 [Test result form](https://github.com/gasb07/NeoEnabler/issues/new?template=test-result.yml).
 
-PS4 Pro Mode + High Resolution + 120 HZ = FW 4.00 to 13.60
+PS4 Pro Mode + High Resolution + 120 HZ + CPU/GPU Clock Boost = FW 4.00 to 13.60
 
-8 GiB Memory Support = FW 10.01, 12.70, 13.20, 13.60
+8 GiB Memory Support = FW 9.00, 10.01, 12.02 (experimental), 12.20, 12.70, 13.00 (experimental), 13.20, 13.60
 
 Most patches do not require 8 GiB
+
+Each firmware needs offsets for 8 GiB to work and community support is required for that. 
 
 ## What you need
 
@@ -52,7 +53,7 @@ The **8 GiB PS4 Pro memory budget** follows patches marked "8 GiB" in the panel.
 This mode requires:
 
 - **Firmware 13.20** or **13.60**.
-  **10.01, 12.20 and 12.70 are experimental**: the manager refuses the 8 GiB launch if the firmware does not match what it
+  **Other supported firmwares are experimental**: the manager refuses the 8 GiB launch if the firmware does not match what it
   expects, but a wrong value could still freeze the console.
 - A running NeoEnabler manager and the validated ShellCore launch hook. The DATA path does **not** require an HV
   unlock and does not read or patch kernel TEXT.
@@ -187,7 +188,6 @@ Test results by game and firmware: [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md
 | Bloodborne: Resolution Patch WxH, base of the NEO 1440p/1620p entries | [Kyo](https://github.com/Kyoskii) | [shadps4-emu/ps4_cheats](https://github.com/shadps4-emu/ps4_cheats/blob/main/PATCHES/Bloodborne.xml) |
 | Bloodborne: 1440p, 1620p, 1800p, Native 4K resolution patches; 1800p/4K require 8 GiB mode | [Kyo](https://github.com/Kyoskii), gasb07 | |
 | Dark Souls III: The Fire Fades Edition: 1440p, 1620p, 1800p, Native 4K resolution patches; 4K requires 8 GiB mode | DanielSvoboda, gasb07 | |
-| Dead Island - Definitive Edition: 1440p, 1620p, 1800p, Native 4K resolution patches | gasb07 | |
 | DEVIL MAY CRY 4 Special Edition: 1440p, Native 4K resolution patches, 120 FPS patch | [Criminal](https://github.com/TheaCriminal) | |
 | Devil May Cry HD Collection: 4K patches for all three games, 120 FPS patch for DMC3 | [Criminal](https://github.com/TheaCriminal) | |
 | Dishonored: Definitive Edition: 1440p, 1800p, Native 4K resolution patches, 60 FPS patch with triple buffering | gasb07, [illusion](https://github.com/illusionyy) | |
@@ -197,7 +197,7 @@ Test results by game and firmware: [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md
 | Dragon's Dogma: Dark Arisen: Native 4K resolution patch | gasb07 | |
 | DRAGON QUEST XI S: 1440p, 1620p, 1800p, Native 4K resolution patches | gasb07 | |
 | Driveclub: 1440p resolution patch; 4K output with 1620p/1800p rendering | gasb07 | |
-| The Evil Within: 1440p, 1800p, Native 4K resolution patches; 4K requires 8 GiB mode | gasb07 | |
+| The Evil Within: 1440p, 1800p, Native 4K resolution patches; 4K requires 8 GiB mode | gasb07, zhouwenhao | |
 | The Evil Within 2: 1620p, 1800p, Native 4K resolution patches; 4K requires 8 GiB mode | gasb07 | |
 | Final Fantasy XV: 1440p and 1944p resolution patches, 60 FPS High/Steady mode | [Criminal](https://github.com/TheaCriminal) | |
 | God of War III: 1440p, 1800p, Native 4K resolution patches, 120 FPS | ibraaaaa2792 (resolution sites: kvicken + cuesta4) | |
