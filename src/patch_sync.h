@@ -43,7 +43,8 @@
 
 typedef struct {
     int games, files_updated, files_created, files_unchanged, renamed, settings_moved, errors;
-    int skipped;   /* repository files not downloaded because their SHA matches the cache */
+    int skipped;   /* repository files (games) not downloaded because their SHA matches the cache */
+    int games_changed;     /* downloaded games for which at least one patch file was written or created */
     char backup_dir[192];
     char message[256];
 } ps_result;
@@ -279,6 +280,7 @@ static void ps_apply(ps_result *r, const char *dir, const ps_file *files, int co
         log_line("patches: %s has no entries, skipped", repo_name); r->errors++; return;
     }
     r->games++;
+    int changed_before = r->files_updated + r->files_created;
     char ids[64][16];
     int nids = ps_listed_ids(xml, xml_len, repo_name, ids, 64), done[64] = {0};
     /* Files of the same game by Title, under any title ID. */
@@ -298,6 +300,7 @@ static void ps_apply(ps_result *r, const char *dir, const ps_file *files, int co
         r->files_created++;
     }
     if (!nids) { log_line("patches: %s has no title ID, skipped", repo_name); r->errors++; }
+    if (r->files_updated + r->files_created > changed_before) r->games_changed++;
 }
 
 /* ---- SHA cache: repository file name -> git blob SHA it had when it was last merged without errors, and the
@@ -579,10 +582,10 @@ static void patch_sync(ps_result *r) {
     log_line("patches: listing had %d repository XMLs, %d other entries skipped", listed, skipped);
     int changed = r->files_updated + r->files_created;
     if (!r->games && !r->skipped) snprintf(r->message, sizeof(r->message), "Game patches: no patch files found in the repository");
-    else if (!r->games) snprintf(r->message, sizeof(r->message), "Game patches: up to date, %d file%s unchanged%s",
+    else if (!r->games) snprintf(r->message, sizeof(r->message), "Game patches: up to date, %d game%s unchanged%s",
                                  r->skipped, r->skipped == 1 ? "" : "s", r->errors ? ", errors in log" : "");
-    else snprintf(r->message, sizeof(r->message), "Game patches: %d game%s, %d file%s updated, %d created, %d file%s unchanged%s%s%s%.120s",
-                  r->games, r->games == 1 ? "" : "s", r->files_updated, r->files_updated == 1 ? "" : "s", r->files_created,
-                  r->files_unchanged + r->skipped, r->files_unchanged + r->skipped == 1 ? "" : "s", r->renamed ? ", same patches renamed" : "", r->errors ? ", errors in log" : "", changed && r->backup_dir[0] ? "\nBackup: " : "",
+    else snprintf(r->message, sizeof(r->message), "Game patches: %d game%s, %d file%s updated, %d created, %d game%s unchanged%s%s%s%.120s",
+                  r->games_changed, r->games_changed == 1 ? "" : "s", r->files_updated, r->files_updated == 1 ? "" : "s", r->files_created,
+                  r->games - r->games_changed + r->skipped, r->games - r->games_changed + r->skipped == 1 ? "" : "s", r->renamed ? ", same patches renamed" : "", r->errors ? ", errors in log" : "", changed && r->backup_dir[0] ? "\nBackup: " : "",
                   changed && r->backup_dir[0] ? r->backup_dir : "");
 }
